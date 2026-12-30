@@ -1,0 +1,22 @@
+@model Fo4SquadBuilder.Models.Season
+@{
+    ViewData["Title"] = "Xóa Mùa thẻ";
+}
+
+<h2>Xác nhận xóa Mùa thẻ</h2>
+<hr />
+<div class="alert alert-warning">
+    Bạn có chắc chắn muốn xóa mùa thẻ <strong>[@Model.Code] @Model.Name</strong>?
+    @if (Model.Players.Any())
+    {
+        <div class="mt-1 text-danger fw-semibold">
+            Cảnh báo: Đang có @Model.Players.Count cầu thủ thuộc mùa thẻ này. Hệ thống sẽ chặn xóa để bảo vệ toàn vẹn dữ liệu.
+        </div>
+    }
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+</form>

@@ -1,0 +1,109 @@
+﻿@model IEnumerable<Fo4SquadBuilder.Models.Team>
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-dark text-white shadow-sm">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="display-6 fw-bold text-warning">FO4 Squad Builder</h1>
+            <p class="lead mb-3">
+                Ứng dụng xây dựng đội hình FC Online (FIFA Online 4) bằng <strong>ASP.NET Core MVC</strong> &amp;
+                <strong>Entity Framework Core Code First</strong> (SQL Server).
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Teams" asp-action="Index" class="btn btn-warning fw-semibold">
+                    Quản lý Đội hình (Squad Builder)
+                </a>
+                <a asp-controller="Players" asp-action="Index" class="btn btn-outline-light">
+                    Tra cứu Cầu thủ
+                </a>
+                <a asp-controller="Teams" asp-action="Create" class="btn btn-outline-info">
+                    + Tạo Đội hình mới
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 mt-3 mt-md-0">
+            <div class="bg-secondary bg-opacity-25 rounded p-3 small">
+                <div class="fw-bold text-info mb-1">Cấu trúc CSDL Code First (5 bảng)</div>
+                <ul class="mb-0 ps-3">
+                    <li><strong>Team ↔ Player (M–N)</strong> qua <code>TeamPlayer</code></li>
+                    <li><strong>Season → Player (1–N)</strong></li>
+                    <li><strong>Position → Player (1–N)</strong></li>
+                    <li><strong>Position → TeamPlayer (1–N)</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">Đội hình</div>
+                <div class="display-6 fw-bold text-primary">@ViewBag.TeamCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">Cầu thủ</div>
+                <div class="display-6 fw-bold text-success">@ViewBag.PlayerCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">Mùa thẻ</div>
+                <div class="display-6 fw-bold text-warning">@ViewBag.SeasonCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="text-muted small">Vị trí</div>
+                <div class="display-6 fw-bold text-info">@ViewBag.PositionCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Đội hình gần đây</h5>
+        <a asp-controller="Teams" asp-action="Index" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tên đội hình</th>
+                    <th>Sơ đồ</th>
+                    <th>Quỹ lương tối đa</th>
+                    <th>Số cầu thủ</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var team in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@team.Name</td>
+                        <td><span class="badge bg-dark">@team.Formation</span></td>
+                        <td>@team.MaxSalary</td>
+                        <td>@team.TeamPlayers.Count</td>
+                        <td class="text-end">
+                            <a asp-controller="Teams" asp-action="Details" asp-route-id="@team.Id" class="btn btn-sm btn-primary">
+                                Mở Squad Builder
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

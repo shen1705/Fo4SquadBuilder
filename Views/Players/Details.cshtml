@@ -1,0 +1,113 @@
+@model Fo4SquadBuilder.Models.Player
+@{
+    ViewData["Title"] = Model.Name;
+    var stats = new[]
+    {
+        ("Tốc độ (PAC)", Model.PAC, "bg-info"),
+        ("Sút (SHO)", Model.SHO, "bg-danger"),
+        ("Chuyền (PAS)", Model.PAS, "bg-success"),
+        ("Rê bóng (DRI)", Model.DRI, "bg-warning"),
+        ("Phòng thủ (DEF)", Model.DEF, "bg-primary"),
+        ("Thể lực (PHY)", Model.PHY, "bg-secondary")
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">
+            <span class="badge bg-secondary me-1">@Model.Season?.Code</span>
+            @Model.Name
+            <span class="badge pos-badge-@Model.MainPosition?.LineGroup ms-1">@Model.MainPosition?.Code</span>
+        </h2>
+        <small class="text-muted">@Model.Season?.Name · Vị trí sở trường: @Model.MainPosition?.Name</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">Sửa cầu thủ</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-bold">Chỉ số &amp; Thể hình</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-around text-center mb-3 p-2 bg-light rounded">
+                    <div>
+                        <div class="small text-muted">OVR</div>
+                        <div class="fs-3 fw-bold text-primary">@Model.OVR</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Lương</div>
+                        <div class="fs-3 fw-bold text-success">@Model.Salary</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Chiều cao / Nặng</div>
+                        <div class="fw-bold mt-1">@Model.Height cm / @Model.Weight kg</div>
+                        <div class="small text-muted">@Model.BodyType</div>
+                    </div>
+                </div>
+
+                @foreach (var (label, value, color) in stats)
+                {
+                    var pct = Math.Min(100, (int)Math.Round(value / 140.0 * 100));
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small fw-semibold">
+                            <span>@label</span>
+                            <span>@value</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar @color" role="progressbar" style="width: @pct%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-bold">
+                Các đội hình đang sử dụng @Model.Name (Chiều ngược M–N)
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.TeamPlayers.Any())
+                {
+                    <div class="p-4 text-muted">Cầu thủ này chưa được xếp vào đội hình nào.</div>
+                }
+                else
+                {
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Đội hình</th>
+                                <th>Sơ đồ</th>
+                                <th>Vị trí xếp đá</th>
+                                <th>Mức thẻ</th>
+                                <th>Vai trò</th>
+                                <th class="text-end">Xem đội</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var tp in Model.TeamPlayers)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@tp.Team?.Name</td>
+                                    <td><span class="badge bg-dark">@tp.Team?.Formation</span></td>
+                                    <td><span class="badge bg-primary">@tp.AssignedPosition?.Code</span></td>
+                                    <td><span class="badge bg-warning text-dark">+@tp.EnhancementLevel</span></td>
+                                    <td>@(tp.IsStarter ? "Đá chính" : "Dự bị")</td>
+                                    <td class="text-end">
+                                        <a asp-controller="Teams" asp-action="Details" asp-route-id="@tp.TeamId" class="btn btn-sm btn-outline-primary">
+                                            Mở Squad
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

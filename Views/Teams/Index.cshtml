@@ -1,0 +1,79 @@
+@model IEnumerable<Fo4SquadBuilder.Models.ViewModels.TeamSummaryViewModel>
+@{
+    ViewData["Title"] = "Danh sách Đội hình";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="mb-0">Danh sách Đội hình</h2>
+        <small class="text-muted">Quản lý đội hình và sắp xếp cầu thủ (Quan hệ M–N)</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Tạo Đội hình mới</a>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm theo tên đội hình hoặc sơ đồ (4-3-3, 4-4-2...)" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Chưa có đội hình nào phù hợp. Hãy tạo đội hình mới!</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var item in Model)
+        {
+            var overSalary = item.TotalSalary > item.Team.MaxSalary;
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">@item.Team.Name</h5>
+                            <span class="badge bg-dark">@item.Team.Formation</span>
+                        </div>
+                        <p class="text-muted small mb-3">Tạo ngày: @item.Team.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+
+                        <div class="row text-center g-2 mb-3">
+                            <div class="col-4">
+                                <div class="p-2 bg-light rounded">
+                                    <div class="small text-muted">Đá chính</div>
+                                    <div class="fw-bold">@item.StarterCount / 11</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 bg-light rounded">
+                                    <div class="small text-muted">OVR TB</div>
+                                    <div class="fw-bold text-primary">@item.AvgOVR</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 bg-light rounded">
+                                    <div class="small text-muted">Lương</div>
+                                    <div class="fw-bold @(overSalary ? "text-danger" : "text-success")">
+                                        @item.TotalSalary / @item.Team.MaxSalary
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0 d-flex justify-content-between">
+                        <a asp-action="Details" asp-route-id="@item.Team.Id" class="btn btn-sm btn-warning fw-semibold">
+                            Mở Squad Builder
+                        </a>
+                        <div class="btn-group btn-group-sm">
+                            <a asp-action="Edit" asp-route-id="@item.Team.Id" class="btn btn-outline-secondary">Sửa</a>
+                            <a asp-action="Delete" asp-route-id="@item.Team.Id" class="btn btn-outline-danger">Xóa</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

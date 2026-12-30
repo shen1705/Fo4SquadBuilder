@@ -1,0 +1,54 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+.pitch-board {
+  background: linear-gradient(180deg, #1b4332 0%, #2d6a4f 50%, #1b4332 100%);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  border: 2px solid #40916c;
+}
+
+.player-slot-card {
+  background: rgba(18, 24, 32, 0.92);
+  color: #f8f9fa;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.5rem;
+  transition: transform 0.15s ease;
+}
+
+.player-slot-card:hover {
+  transform: translateY(-2px);
+  border-color: #ffc107;
+}
+
+.pos-badge-FW { background-color: #dc3545; }
+.pos-badge-MF { background-color: #198754; }
+.pos-badge-DF { background-color: #0d6efd; }
+.pos-badge-GK { background-color: #fd7e14; }
+
+.stat-box {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.4rem;
+  text-align: center;
+}
+
+.stat-box .stat-label {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-box .stat-val {
+  font-size: 1.25rem;
+  font-weight: 700;
+}

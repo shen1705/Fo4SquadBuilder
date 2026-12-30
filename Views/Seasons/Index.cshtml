@@ -1,0 +1,39 @@
+@model IEnumerable<Fo4SquadBuilder.Models.Season>
+@{
+    ViewData["Title"] = "Danh sách Mùa thẻ";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Danh mục Mùa thẻ</h2>
+        <small class="text-muted">Quan hệ 1–N với bảng Players</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Thêm Mùa thẻ</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Mã mùa</th>
+                <th>Tên mùa thẻ</th>
+                <th>Số cầu thủ</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td><span class="badge bg-dark">@s.Code</span></td>
+                    <td>@s.Name</td>
+                    <td>@s.Players.Count</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary">Sửa</a>
+                        <a asp-action="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

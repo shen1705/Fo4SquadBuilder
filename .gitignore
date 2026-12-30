@@ -1,0 +1,21 @@
+## .NET / Visual Studio / VS Code
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]uild/
+[Bb]uild[Ll]og.*
+TestResults/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

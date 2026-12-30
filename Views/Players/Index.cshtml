@@ -1,0 +1,102 @@
+@model IEnumerable<Fo4SquadBuilder.Models.Player>
+@{
+    ViewData["Title"] = "Danh sách Cầu thủ";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="mb-0">Kho Cầu thủ FC Online</h2>
+        <small class="text-muted">Tìm kiếm, lọc theo mùa thẻ / vị trí / lương và quản lý CRUD cầu thủ</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Thêm Cầu thủ</a>
+</div>
+
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">Tên cầu thủ</label>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="VD: Ronaldo, Messi..." />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Mùa thẻ</label>
+            <select name="seasonId" class="form-select form-select-sm" asp-items="ViewBag.Seasons">
+                <option value="">-- Tất cả --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Vị trí</label>
+            <select name="positionId" class="form-select form-select-sm" asp-items="ViewBag.Positions">
+                <option value="">-- Tất cả --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Lương tối đa</label>
+            <input type="number" name="maxSalary" value="@ViewBag.MaxSalary" class="form-control form-control-sm" placeholder="VD: 28" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Sắp xếp</label>
+            <select name="sortBy" class="form-select form-select-sm">
+                <option value="ovr_desc" selected="@((string?)ViewBag.SortBy == "ovr_desc")">OVR giảm dần</option>
+                <option value="salary_asc" selected="@((string?)ViewBag.SortBy == "salary_asc")">Lương tăng dần</option>
+                <option value="pac_desc" selected="@((string?)ViewBag.SortBy == "pac_desc")">Tốc độ (PAC) cao nhất</option>
+                <option value="name_asc" selected="@((string?)ViewBag.SortBy == "name_asc")">Tên A-Z</option>
+            </select>
+        </div>
+        <div class="col-md-1 d-grid gap-1">
+            <button type="submit" class="btn btn-sm btn-primary">Lọc</button>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Xóa</a>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Cầu thủ</th>
+                    <th>Mùa</th>
+                    <th>Vị trí</th>
+                    <th class="text-center">OVR</th>
+                    <th class="text-center">Lương</th>
+                    <th class="text-center">PAC</th>
+                    <th class="text-center">SHO</th>
+                    <th class="text-center">PAS</th>
+                    <th class="text-center">DRI</th>
+                    <th class="text-center">DEF</th>
+                    <th class="text-center">PHY</th>
+                    <th class="text-center">Số đội dùng</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            <a asp-action="Details" asp-route-id="@p.Id" class="text-decoration-none">@p.Name</a>
+                        </td>
+                        <td><span class="badge bg-secondary">@p.Season?.Code</span></td>
+                        <td><span class="badge pos-badge-@p.MainPosition?.LineGroup">@p.MainPosition?.Code</span></td>
+                        <td class="text-center fw-bold text-primary">@p.OVR</td>
+                        <td class="text-center"><span class="badge bg-light text-dark border">@p.Salary</span></td>
+                        <td class="text-center">@p.PAC</td>
+                        <td class="text-center">@p.SHO</td>
+                        <td class="text-center">@p.PAS</td>
+                        <td class="text-center">@p.DRI</td>
+                        <td class="text-center">@p.DEF</td>
+                        <td class="text-center">@p.PHY</td>
+                        <td class="text-center">
+                            <span class="badge bg-info text-dark">@p.TeamPlayers.Count đội</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-info">Chi tiết</a>
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Sửa</a>
+                            <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

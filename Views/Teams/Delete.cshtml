@@ -1,0 +1,17 @@
+@model Fo4SquadBuilder.Models.Team
+@{
+    ViewData["Title"] = "Xóa Đội hình";
+}
+
+<h2>Xác nhận xóa Đội hình</h2>
+<hr />
+<div class="alert alert-warning">
+    Bạn có chắc chắn muốn xóa đội hình <strong>@Model.Name</strong> (@Model.Formation)?
+    Đội hình hiện có <strong>@Model.TeamPlayers.Count</strong> cầu thủ được gán.
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Xóa vĩnh viễn</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+</form>

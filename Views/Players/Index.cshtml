@@ -66,7 +66,6 @@
                     <th class="text-center">DRI</th>
                     <th class="text-center">DEF</th>
                     <th class="text-center">PHY</th>
-                    <th class="text-center">Đội hình</th>
                     <th class="text-end">Thao tác</th>
                 </tr>
             </thead>
@@ -101,7 +100,6 @@
                         <td class="text-center font-mono text-secondary-cc">@p.DRI</td>
                         <td class="text-center font-mono text-secondary-cc">@p.DEF</td>
                         <td class="text-center font-mono text-secondary-cc">@p.PHY</td>
-                        <td class="text-center font-mono">@p.TeamPlayers.Count</td>
                         <td class="text-end text-nowrap">
                             <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-cc-outline btn-sm">Xem</a>
                             <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-cc-outline btn-sm">Sửa</a>

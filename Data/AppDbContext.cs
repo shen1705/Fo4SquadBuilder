@@ -37,7 +37,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(p => p.MainPositionId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Bảng trung gian M-N: Composite Primary Key (TeamId, PlayerId)
         modelBuilder.Entity<TeamPlayer>()
             .HasKey(tp => new { tp.TeamId, tp.PlayerId });
 
@@ -53,7 +52,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(tp => tp.PlayerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Bắt buộc Restrict trên SQL Server để tránh Multiple Cascade Paths
         modelBuilder.Entity<TeamPlayer>()
             .HasOne(tp => tp.AssignedPosition)
             .WithMany(pos => pos.AssignedTeamPlayers)

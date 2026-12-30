@@ -1,39 +1,42 @@
 @model IEnumerable<Fo4SquadBuilder.Models.Season>
 @{
-    ViewData["Title"] = "Danh sách Mùa thẻ";
+    ViewData["Title"] = "Mùa thẻ";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
     <div>
-        <h2 class="mb-0">Danh mục Mùa thẻ</h2>
-        <small class="text-muted">Quan hệ 1–N với bảng Players</small>
+        <div class="cc-kicker">01 / MÙA THẺ</div>
+        <h2 class="cc-title mb-1">Danh mục mùa thẻ</h2>
+        <div class="cc-subtitle">Quản lý danh sách mùa thẻ hiện có trong hệ thống.</div>
     </div>
-    <a asp-action="Create" class="btn btn-primary">+ Thêm Mùa thẻ</a>
+    <a asp-action="Create" class="btn btn-coral">+ Thêm mùa thẻ</a>
 </div>
 
-<div class="card border-0 shadow-sm">
-    <table class="table table-hover mb-0 align-middle">
-        <thead class="table-light">
-            <tr>
-                <th>Mã mùa</th>
-                <th>Tên mùa thẻ</th>
-                <th>Số cầu thủ</th>
-                <th class="text-end">Thao tác</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var s in Model)
-            {
+<div class="cc-card">
+    <div class="table-responsive">
+        <table class="table cc-table table-hover">
+            <thead>
                 <tr>
-                    <td><span class="badge bg-dark">@s.Code</span></td>
-                    <td>@s.Name</td>
-                    <td>@s.Players.Count</td>
-                    <td class="text-end">
-                        <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary">Sửa</a>
-                        <a asp-action="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
-                    </td>
+                    <th>Mã mùa</th>
+                    <th>Tên mùa thẻ</th>
+                    <th class="text-center">Số cầu thủ</th>
+                    <th class="text-end">Thao tác</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td><span class="cc-badge cc-badge-coral">@s.Code</span></td>
+                        <td class="fw-medium">@s.Name</td>
+                        <td class="text-center font-mono">@s.Players.Count</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-cc-outline btn-sm">Sửa</a>
+                            <a asp-action="Delete" asp-route-id="@s.Id" class="btn btn-cc-danger btn-sm">Xóa</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>

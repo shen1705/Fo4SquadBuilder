@@ -1,33 +1,28 @@
-# FO4 Squad Builder (ASP.NET Core MVC + EF Core Code First)
+# FO4 Squad Builder
 
-Ứng dụng web xây dựng đội hình FC Online (FIFA Online 4) sử dụng **ASP.NET Core MVC (.NET 10)** và **Entity Framework Core Code First** kết nối **SQL Server**.
+Ứng dụng web xây dựng và quản lý đội hình FC Online viết bằng **ASP.NET Core MVC (.NET 10)** và **Entity Framework Core Code First** trên **SQL Server**.
 
-## Tính năng chính
-- **CSDL Code First (5 bảng, chuẩn 3NF):**
-  - Quan hệ **M–N tường minh**: `Team` ↔ `Player` qua bảng trung gian `TeamPlayer` (`TeamId`, `PlayerId`, `AssignedPositionId`, `EnhancementLevel`, `IsStarter`).
-  - Quan hệ **1–N**: `Season` → `Player`, `Position` → `Player` (`MainPositionId`), `Position` → `TeamPlayer` (`AssignedPositionId`).
-- **Squad Builder (`/Teams/Details/{id}`):**
-  - Xếp cầu thủ vào 4 tuyến (`FW`, `MF`, `DF`, `GK`) cho 11 cầu thủ đá chính và tối đa 7 cầu thủ dự bị.
-  - Tự động tính **Tổng lương / Quỹ lương tối đa (315)**, **OVR trung bình** (có cộng bonus mức thẻ `+1..+8`), và **6 chỉ số trung bình** (`PAC, SHO, PAS, DRI, DEF, PHY`) chỉ trên nhóm đá chính.
-  - Thêm, cập nhật vị trí/mức thẻ/vai trò (Chính ↔ Dự bị), gỡ cầu thủ khỏi đội hình kèm kiểm tra ràng buộc nghiệp vụ.
-- **Quản lý Cầu thủ (`/Players`) & Mùa thẻ (`/Seasons`):**
-  - Tìm kiếm theo tên, lọc theo mùa thẻ / vị trí / lương tối đa, sắp xếp LINQ.
-  - CRUD đầy đủ kèm Validation (`DataAnnotations` + `ModelState.IsValid`) và chống xóa mùa thẻ đang có cầu thủ tham chiếu.
-  - Xem chi tiết cầu thủ hiển thị 6 chỉ số progress bar và danh sách các đội hình đang sử dụng (chiều ngược M–N).
-- **Seed Data tự động:** Tự động migrate và nạp 5 mùa thẻ, 10 vị trí, 24 cầu thủ và 2 đội hình mẫu từ `Data/fo4_seed_data.json` khi khởi chạy lần đầu.
+## Chức năng chính
+- **Cơ sở dữ liệu Code First (5 bảng):**
+  - Quan hệ nhiều–nhiều (`Team` ↔ `Player`) thông qua bảng trung gian `TeamPlayer` (`TeamId`, `PlayerId`, `AssignedPositionId`, `EnhancementLevel`, `IsStarter`).
+  - Quan hệ một–nhiều: `Season` → `Player`, `Position` → `Player`, `Position` → `TeamPlayer`.
+- **Xây dựng đội hình (`/Teams/Details/{id}`):**
+  - Xếp tối đa 11 cầu thủ đá chính theo 4 tuyến (`FW`, `MF`, `DF`, `GK`) và tối đa 7 cầu thủ dự bị.
+  - Tính tổng lương, OVR trung bình (cộng điểm theo mức thẻ `+1..+8`) và 6 chỉ số trung bình (`PAC`, `SHO`, `PAS`, `DRI`, `DEF`, `PHY`) trên nhóm đá chính.
+  - Thêm, cập nhật vị trí/mức thẻ/vai trò và gỡ cầu thủ khỏi đội hình.
+- **Quản lý cầu thủ (`/Players`) & mùa thẻ (`/Seasons`):**
+  - Tìm kiếm theo tên, lọc theo mùa thẻ, vị trí, mức lương tối đa và sắp xếp.
+  - Thêm, sửa, xóa và xem chi tiết cầu thủ kèm danh sách các đội hình đang sử dụng.
+- **Tập dữ liệu mẫu:** Tự động áp dụng migration và nạp 5 mùa thẻ, 10 vị trí, 24 cầu thủ, 2 đội hình mẫu từ `Data/fo4_seed_data.json` ở lần khởi chạy đầu tiên.
 
 ## Yêu cầu môi trường
-- [.NET 10 SDK](https://dotnet.microsoft.com/)
+- .NET 10 SDK
 - SQL Server / SQL Server Express (`.\SQLEXPRESS`)
 
-## Hướng dẫn chạy
-1. Cập nhật chuỗi kết nối `ConnectionStrings:DefaultConnection` trong `appsettings.json` nếu SQL Server trên máy không phải `.\SQLEXPRESS`.
-2. Áp dụng Migration (tùy chọn — app cũng tự chạy `Database.MigrateAsync()` khi khởi động):
-   ```powershell
-   dotnet ef database update
-   ```
-3. Chạy ứng dụng:
+## Cách chạy
+1. Kiểm tra chuỗi kết nối `ConnectionStrings:DefaultConnection` trong `appsettings.json`.
+2. Khởi chạy ứng dụng (CSDL và migration được tự động áp dụng khi khởi động, hoặc chạy thủ công `dotnet ef database update`):
    ```powershell
    dotnet run
    ```
-4. Truy cập trình duyệt theo địa chỉ hiển thị trên console (vd: `http://localhost:5xxx`).
+3. Mở địa chỉ `http://localhost:<port>` hiển thị trên terminal.

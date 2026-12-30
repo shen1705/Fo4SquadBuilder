@@ -1,27 +1,30 @@
 @model Fo4SquadBuilder.Models.Season
 @{
-    ViewData["Title"] = "Thêm Mùa thẻ";
+    ViewData["Title"] = "Thêm mùa thẻ";
 }
 
-<h2>Thêm Mùa thẻ mới</h2>
-<hr />
+<div class="mb-4">
+    <div class="cc-kicker">MÙA THẺ / TẠO MỚI</div>
+    <h2 class="cc-title mb-0">Thêm mùa thẻ mới</h2>
+</div>
+
 <div class="row">
     <div class="col-md-5">
-        <form asp-action="Create" method="post" class="card border-0 shadow-sm p-4">
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <form asp-action="Create" method="post" class="cc-card cc-card-body">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
             <div class="mb-3">
                 <label asp-for="Code" class="form-label"></label>
-                <input asp-for="Code" class="form-control" placeholder="VD: 24EP" />
-                <span asp-validation-for="Code" class="text-danger"></span>
+                <input asp-for="Code" class="form-control font-mono" placeholder="VD: 24EP" />
+                <span asp-validation-for="Code" class="text-danger small"></span>
             </div>
-            <div class="mb-3">
+            <div class="mb-4">
                 <label asp-for="Name" class="form-label"></label>
                 <input asp-for="Name" class="form-control" placeholder="VD: 24 European Best" />
-                <span asp-validation-for="Name" class="text-danger"></span>
+                <span asp-validation-for="Name" class="text-danger small"></span>
             </div>
             <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary">Lưu</button>
-                <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                <button type="submit" class="btn btn-coral">Lưu</button>
+                <a asp-action="Index" class="btn btn-cc-outline">Quay lại</a>
             </div>
         </form>
     </div>

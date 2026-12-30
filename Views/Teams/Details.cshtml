@@ -2,84 +2,90 @@
 @using Fo4SquadBuilder.Models
 @using Microsoft.AspNetCore.Mvc.Rendering
 @{
-    ViewData["Title"] = $"Squad Builder - {Model.Team.Name}";
+    ViewData["Title"] = Model.Team.Name;
     var availablePlayers = ViewBag.AvailablePlayers as List<SelectListItem> ?? new List<SelectListItem>();
     var allPositions = ViewBag.AllPositions as List<Position> ?? new List<Position>();
-    var lineGroups = new[] { ("FW", "Tiền đạo (FW)"), ("MF", "Tiền vệ (MF)"), ("DF", "Hậu vệ (DF)"), ("GK", "Thủ môn (GK)") };
+    var lineGroups = new[] { ("FW", "01.1 / TIỀN ĐẠO"), ("MF", "01.2 / TIỀN VỆ"), ("DF", "01.3 / HẬU VỆ"), ("GK", "01.4 / THỦ MÔN") };
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
     <div>
-        <h2 class="mb-0">@Model.Team.Name <span class="badge bg-dark fs-6">@Model.Team.Formation</span></h2>
-        <small class="text-muted">Đá chính: @Model.Starters.Count / 11 · Dự bị: @Model.Substitutes.Count / 7</small>
+        <div class="cc-kicker">SQUAD BUILDER · @Model.Team.Formation</div>
+        <h2 class="cc-title mb-1">@Model.Team.Name</h2>
+        <div class="text-secondary-cc font-mono small">
+            Đá chính: @Model.Starters.Count/11 · Dự bị: @Model.Substitutes.Count/7
+        </div>
     </div>
     <div class="d-flex gap-2">
-        <a asp-action="Edit" asp-route-id="@Model.Team.Id" class="btn btn-outline-secondary btn-sm">Sửa thông tin đội</a>
-        <a asp-action="Index" class="btn btn-outline-dark btn-sm">Danh sách đội</a>
+        <a asp-action="Edit" asp-route-id="@Model.Team.Id" class="btn btn-cc-outline btn-sm">Sửa đội</a>
+        <a asp-action="Index" class="btn btn-cc-outline btn-sm">Quay lại</a>
     </div>
 </div>
 
-<!-- Header chỉ số kiểu FIFAaddict -->
+<!-- Thanh tổng hợp chỉ số đội hình chính -->
 <div class="row g-2 mb-4">
     <div class="col-6 col-md-2">
-        <div class="stat-box @(Model.IsOverSalary ? "border border-danger bg-danger bg-opacity-75" : "")">
-            <div class="stat-label">Lương (Chính)</div>
-            <div class="stat-val">@Model.TotalSalary / @Model.Team.MaxSalary</div>
+        <div class="stat-tile @(Model.IsOverSalary ? "stat-tile-danger" : "")">
+            <div class="stat-label">Lương</div>
+            <div class="stat-val">@Model.TotalSalary/@Model.Team.MaxSalary</div>
         </div>
     </div>
     <div class="col-6 col-md-2">
-        <div class="stat-box">
-            <div class="stat-label">OVR Trung Bình</div>
-            <div class="stat-val text-warning">@Model.AvgOVR</div>
+        <div class="stat-tile">
+            <div class="stat-label">OVR TB</div>
+            <div class="stat-val text-coral">@Model.AvgOVR</div>
         </div>
     </div>
     <div class="col-4 col-md-1">
-        <div class="stat-box">
-            <div class="stat-label">Tốc độ</div>
-            <div class="stat-val text-info">@Model.AvgPAC</div>
+        <div class="stat-tile">
+            <div class="stat-label">PAC</div>
+            <div class="stat-val">@Model.AvgPAC</div>
         </div>
     </div>
     <div class="col-4 col-md-1">
-        <div class="stat-box">
-            <div class="stat-label">Sút</div>
-            <div class="stat-val text-info">@Model.AvgSHO</div>
+        <div class="stat-tile">
+            <div class="stat-label">SHO</div>
+            <div class="stat-val">@Model.AvgSHO</div>
         </div>
     </div>
     <div class="col-4 col-md-2">
-        <div class="stat-box">
-            <div class="stat-label">Chuyền</div>
-            <div class="stat-val text-info">@Model.AvgPAS</div>
+        <div class="stat-tile">
+            <div class="stat-label">PAS</div>
+            <div class="stat-val">@Model.AvgPAS</div>
         </div>
     </div>
     <div class="col-4 col-md-2">
-        <div class="stat-box">
-            <div class="stat-label">Rê bóng</div>
-            <div class="stat-val text-info">@Model.AvgDRI</div>
+        <div class="stat-tile">
+            <div class="stat-label">DRI</div>
+            <div class="stat-val">@Model.AvgDRI</div>
         </div>
     </div>
     <div class="col-4 col-md-1">
-        <div class="stat-box">
-            <div class="stat-label">Thủ</div>
-            <div class="stat-val text-info">@Model.AvgDEF</div>
+        <div class="stat-tile">
+            <div class="stat-label">DEF</div>
+            <div class="stat-val">@Model.AvgDEF</div>
         </div>
     </div>
     <div class="col-4 col-md-1">
-        <div class="stat-box">
-            <div class="stat-label">Thể lực</div>
-            <div class="stat-val text-info">@Model.AvgPHY</div>
+        <div class="stat-tile">
+            <div class="stat-label">PHY</div>
+            <div class="stat-val">@Model.AvgPHY</div>
         </div>
     </div>
 </div>
 
 <div class="row g-4">
-    <!-- Cột trái: Sân đấu 4 tuyến + Dự bị -->
+    <!-- Cột trái: 11 cầu thủ ra sân + Dự bị -->
     <div class="col-lg-8">
         <div class="pitch-board mb-4">
-            <h5 class="text-white mb-3">Đội hình ra sân (11 cầu thủ chính)</h5>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="font-mono small text-secondary-cc">01 / ĐỘI HÌNH CHÍNH</span>
+                <span class="cc-badge">@Model.Starters.Count / 11</span>
+            </div>
 
             @if (!Model.Starters.Any())
             {
-                <div class="alert alert-light mb-0">Chưa có cầu thủ đá chính. Hãy thêm cầu thủ ở bảng bên phải!</div>
+                <div class="cc-alert mb-0">Chưa có cầu thủ đá chính.</div>
             }
             else
             {
@@ -89,33 +95,34 @@
                     if (!groupItems.Any()) continue;
 
                     <div class="mb-3">
-                        <div class="text-white-50 small fw-bold mb-2">@groupLabel</div>
+                        <div class="font-mono text-muted-cc small mb-2">@groupLabel</div>
                         <div class="row g-2">
                             @foreach (var slot in groupItems)
                             {
                                 <div class="col-md-6">
-                                    <div class="player-slot-card p-2">
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="player-slot-card">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                                             <div>
-                                                <span class="badge pos-badge-@slot.AssignedPosition.LineGroup me-1">@slot.AssignedPosition.Code</span>
-                                                <a asp-controller="Players" asp-action="Details" asp-route-id="@slot.Player.Id"
-                                                   class="text-white fw-bold text-decoration-none">
+                                                <span class="cc-badge pos-badge-@slot.AssignedPosition.LineGroup me-1">@slot.AssignedPosition.Code</span>
+                                                <a asp-controller="Players" asp-action="Details" asp-route-id="@slot.Player.Id" class="fw-semibold">
                                                     @slot.Player.Name
                                                 </a>
-                                                <span class="badge bg-secondary ms-1">@slot.Player.Season?.Code</span>
+                                                <div class="mt-1 d-flex align-items-center gap-1">
+                                                    <span class="cc-badge">@slot.Player.Season?.Code</span>
+                                                    <span class="cc-badge cc-badge-coral">+@slot.Link.EnhancementLevel</span>
+                                                </div>
                                             </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-warning text-dark">+@slot.Link.EnhancementLevel</span>
-                                                <span class="badge bg-light text-dark ms-1">OVR @slot.EffectiveOVR</span>
-                                                <span class="badge bg-dark border ms-1">Lương @slot.Player.Salary</span>
+                                            <div class="text-end font-mono">
+                                                <div class="fw-bold text-coral">OVR @slot.EffectiveOVR</div>
+                                                <div class="small text-muted-cc">Lương @slot.Player.Salary</div>
                                             </div>
                                         </div>
 
-                                        <form asp-action="UpdatePlayerSlot" method="post" class="row g-1 align-items-center">
+                                        <form asp-action="UpdatePlayerSlot" method="post" class="row g-1 align-items-center pt-2 cc-divider">
                                             <input type="hidden" name="teamId" value="@Model.Team.Id" />
                                             <input type="hidden" name="playerId" value="@slot.Player.Id" />
                                             <div class="col-4">
-                                                <select name="assignedPositionId" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                                <select name="assignedPositionId" class="form-select form-select-sm font-mono">
                                                     @foreach (var pos in allPositions)
                                                     {
                                                         <option value="@pos.Id" selected="@(pos.Id == slot.AssignedPosition.Id)">@pos.Code</option>
@@ -123,7 +130,7 @@
                                                 </select>
                                             </div>
                                             <div class="col-3">
-                                                <select name="enhancementLevel" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                                <select name="enhancementLevel" class="form-select form-select-sm font-mono">
                                                     @for (int lv = 1; lv <= 8; lv++)
                                                     {
                                                         <option value="@lv" selected="@(lv == slot.Link.EnhancementLevel)">+@lv</option>
@@ -131,20 +138,20 @@
                                                 </select>
                                             </div>
                                             <div class="col-3">
-                                                <select name="isStarter" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                                <select name="isStarter" class="form-select form-select-sm">
                                                     <option value="true" selected>Chính</option>
                                                     <option value="false">Dự bị</option>
                                                 </select>
                                             </div>
-                                            <div class="col-2 d-flex gap-1">
-                                                <button type="submit" class="btn btn-sm btn-outline-info w-100" title="Lưu">✓</button>
+                                            <div class="col-2">
+                                                <button type="submit" class="btn btn-cc-outline btn-sm w-100" title="Lưu thay đổi">Lưu</button>
                                             </div>
                                         </form>
 
-                                        <form asp-action="RemovePlayer" method="post" class="mt-1 text-end">
+                                        <form asp-action="RemovePlayer" method="post" class="mt-2 text-end">
                                             <input type="hidden" name="teamId" value="@Model.Team.Id" />
                                             <input type="hidden" name="playerId" value="@slot.Player.Id" />
-                                            <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">Gỡ khỏi đội</button>
+                                            <button type="submit" class="btn btn-link btn-sm text-muted-cc p-0 text-decoration-none">Gỡ khỏi đội</button>
                                         </form>
                                     </div>
                                 </div>
@@ -156,26 +163,25 @@
         </div>
 
         <!-- Dự bị -->
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white fw-bold">
-                Danh sách Dự bị (@Model.Substitutes.Count / 7) — Không tính vào Quỹ lương &amp; Chỉ số TB
+        <div class="cc-card">
+            <div class="cc-card-header">
+                <span class="font-mono small text-secondary-cc">02 / DỰ BỊ</span>
+                <span class="cc-badge">@Model.Substitutes.Count / 7</span>
             </div>
-            <div class="card-body">
+            <div class="cc-card-body p-0">
                 @if (!Model.Substitutes.Any())
                 {
-                    <p class="text-muted mb-0">Chưa có cầu thủ dự bị.</p>
+                    <div class="p-3 text-muted-cc small">Chưa có cầu thủ dự bị.</div>
                 }
                 else
                 {
                     <div class="table-responsive">
-                        <table class="table table-sm align-middle mb-0">
+                        <table class="table cc-table">
                             <thead>
                                 <tr>
                                     <th>Cầu thủ</th>
-                                    <th>Vị trí xếp</th>
-                                    <th>Mức thẻ</th>
-                                    <th>Vai trò</th>
-                                    <th class="text-end">Thao tác</th>
+                                    <th>Thiết lập vị trí &amp; mức thẻ</th>
+                                    <th class="text-end">Xóa</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -183,38 +189,40 @@
                                 {
                                     <tr>
                                         <td>
-                                            <span class="badge bg-secondary">@sub.Player.Season?.Code</span>
-                                            <strong>@sub.Player.Name</strong>
-                                            <small class="text-muted">(OVR @sub.EffectiveOVR)</small>
+                                            <span class="cc-badge me-1">@sub.Player.Season?.Code</span>
+                                            <a asp-controller="Players" asp-action="Details" asp-route-id="@sub.Player.Id" class="fw-medium">
+                                                @sub.Player.Name
+                                            </a>
+                                            <div class="small font-mono text-muted-cc">OVR @sub.EffectiveOVR · Lương @sub.Player.Salary</div>
                                         </td>
-                                        <td colspan="3">
-                                            <form asp-action="UpdatePlayerSlot" method="post" class="d-flex gap-1 align-items-center">
+                                        <td>
+                                            <form asp-action="UpdatePlayerSlot" method="post" class="d-flex flex-wrap gap-1 align-items-center">
                                                 <input type="hidden" name="teamId" value="@Model.Team.Id" />
                                                 <input type="hidden" name="playerId" value="@sub.Player.Id" />
-                                                <select name="assignedPositionId" class="form-select form-select-sm" style="width: 90px;">
+                                                <select name="assignedPositionId" class="form-select form-select-sm font-mono" style="width: 82px;">
                                                     @foreach (var pos in allPositions)
                                                     {
                                                         <option value="@pos.Id" selected="@(pos.Id == sub.AssignedPosition.Id)">@pos.Code</option>
                                                     }
                                                 </select>
-                                                <select name="enhancementLevel" class="form-select form-select-sm" style="width: 75px;">
+                                                <select name="enhancementLevel" class="form-select form-select-sm font-mono" style="width: 72px;">
                                                     @for (int lv = 1; lv <= 8; lv++)
                                                     {
                                                         <option value="@lv" selected="@(lv == sub.Link.EnhancementLevel)">+@lv</option>
                                                     }
                                                 </select>
-                                                <select name="isStarter" class="form-select form-select-sm" style="width: 95px;">
+                                                <select name="isStarter" class="form-select form-select-sm" style="width: 90px;">
                                                     <option value="true">Chính</option>
                                                     <option value="false" selected>Dự bị</option>
                                                 </select>
-                                                <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
+                                                <button type="submit" class="btn btn-cc-outline btn-sm">Lưu</button>
                                             </form>
                                         </td>
                                         <td class="text-end">
                                             <form asp-action="RemovePlayer" method="post" class="d-inline">
                                                 <input type="hidden" name="teamId" value="@Model.Team.Id" />
                                                 <input type="hidden" name="playerId" value="@sub.Player.Id" />
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">Gỡ</button>
+                                                <button type="submit" class="btn btn-cc-danger btn-sm">Gỡ</button>
                                             </form>
                                         </td>
                                     </tr>
@@ -227,18 +235,18 @@
         </div>
     </div>
 
-    <!-- Cột phải: Form thêm cầu thủ vào đội (Quan hệ M-N) -->
+    <!-- Cột phải: Thêm cầu thủ -->
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm sticky-top" style="top: 1rem;">
-            <div class="card-header bg-dark text-warning fw-bold">
-                + Thêm Cầu thủ vào Đội hình
+        <div class="cc-card sticky-top" style="top: 4.5rem;">
+            <div class="cc-card-header">
+                <span class="font-mono small text-coral">+ THÊM CẦU THỦ</span>
             </div>
-            <div class="card-body">
+            <div class="cc-card-body">
                 @if (!availablePlayers.Any())
                 {
-                    <div class="alert alert-info mb-0">
-                        Tất cả cầu thủ hiện có đều đã nằm trong đội hình này.
-                        <a asp-controller="Players" asp-action="Create">Thêm cầu thủ mới</a>
+                    <div class="text-secondary-cc small">
+                        Tất cả cầu thủ hiện có đã nằm trong đội hình này.
+                        <a asp-controller="Players" asp-action="Create" class="text-coral">Thêm cầu thủ mới</a>
                     </div>
                 }
                 else
@@ -247,7 +255,7 @@
                         <input type="hidden" name="teamId" value="@Model.Team.Id" />
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Chọn Cầu thủ</label>
+                            <label class="form-label">Cầu thủ</label>
                             <select name="playerId" class="form-select" required>
                                 @foreach (var p in availablePlayers)
                                 {
@@ -257,30 +265,28 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Vị trí xếp đá (Assigned Position)</label>
-                            <select name="assignedPositionId" class="form-select" asp-items="ViewBag.Positions" required></select>
+                            <label class="form-label">Vị trí xếp đá</label>
+                            <select name="assignedPositionId" class="form-select font-mono" asp-items="ViewBag.Positions" required></select>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Mức thẻ (+1 đến +8)</label>
-                            <select name="enhancementLevel" class="form-select">
+                            <label class="form-label">Mức thẻ</label>
+                            <select name="enhancementLevel" class="form-select font-mono">
                                 @for (int lv = 1; lv <= 8; lv++)
                                 {
-                                    <option value="@lv" selected="@(lv == 5)">+@lv (Bonus +@Fo4SquadBuilder.Models.ViewModels.SquadBuilderViewModel.GetEnhancementBonus(lv) OVR)</option>
+                                    <option value="@lv" selected="@(lv == 5)">+@lv (+@Fo4SquadBuilder.Models.ViewModels.SquadBuilderViewModel.GetEnhancementBonus(lv) OVR)</option>
                                 }
                             </select>
                         </div>
 
-                        <div class="form-check mb-3">
+                        <div class="form-check mb-4">
                             <input class="form-check-input" type="checkbox" name="isStarter" value="true" id="isStarterCheck" checked />
-                            <label class="form-check-label" for="isStarterCheck">
-                                Xếp vào đội hình đá chính (11 người)
+                            <label class="form-check-label text-secondary-cc" for="isStarterCheck">
+                                Xếp vào đội hình chính
                             </label>
                         </div>
 
-                        <button type="submit" class="btn btn-warning w-100 fw-bold">
-                            Thêm vào đội hình
-                        </button>
+                        <button type="submit" class="btn btn-coral w-100">Thêm vào đội</button>
                     </form>
                 }
             </div>

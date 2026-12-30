@@ -141,7 +141,7 @@ public class TeamsController : Controller
             team.CreatedAt = DateTime.Now;
             _context.Teams.Add(team);
             await _context.SaveChangesAsync();
-            TempData["Success"] = $"Đã tạo đội hình \"{team.Name}\". Hãy thêm cầu thủ vào đội!";
+            TempData["Success"] = $"Đã tạo đội hình \"{team.Name}\".";
             return RedirectToAction(nameof(Details), new { id = team.Id });
         }
 
@@ -230,7 +230,7 @@ public class TeamsController : Controller
             .AnyAsync(tp => tp.TeamId == teamId && tp.PlayerId == playerId);
         if (duplicate)
         {
-            TempData["Error"] = "Cầu thủ này đã có trong đội hình!";
+            TempData["Error"] = "Cầu thủ này đã có trong đội hình.";
             return RedirectToAction(nameof(Details), new { id = teamId });
         }
 
@@ -239,13 +239,13 @@ public class TeamsController : Controller
 
         if (isStarter && currentCount >= 11)
         {
-            TempData["Error"] = "Đội hình đá chính đã đủ 11 cầu thủ. Hãy bỏ chọn Đá chính để thêm vào Dự bị.";
+            TempData["Error"] = "Đội hình chính đã đủ 11 cầu thủ. Bỏ chọn Đá chính để thêm vào dự bị.";
             return RedirectToAction(nameof(Details), new { id = teamId });
         }
 
         if (!isStarter && currentCount >= 7)
         {
-            TempData["Error"] = "Danh sách dự bị đã đủ tối đa 7 cầu thủ.";
+            TempData["Error"] = "Danh sách dự bị đã đủ 7 cầu thủ.";
             return RedirectToAction(nameof(Details), new { id = teamId });
         }
 
@@ -285,7 +285,7 @@ public class TeamsController : Controller
 
             if (isStarter && targetCount >= 11)
             {
-                TempData["Error"] = "Đội hình đá chính đã đủ 11 cầu thủ, không thể chuyển thêm từ dự bị.";
+                TempData["Error"] = "Đội hình chính đã đủ 11 cầu thủ.";
                 return RedirectToAction(nameof(Details), new { id = teamId });
             }
 
@@ -301,7 +301,7 @@ public class TeamsController : Controller
         link.IsStarter = isStarter;
 
         await _context.SaveChangesAsync();
-        TempData["Success"] = "Đã cập nhật vị trí và mức thẻ cầu thủ.";
+        TempData["Success"] = "Đã cập nhật vị trí và mức thẻ.";
         return RedirectToAction(nameof(Details), new { id = teamId });
     }
 

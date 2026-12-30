@@ -108,7 +108,7 @@ public class PlayersController : Controller
         {
             _context.Players.Add(player);
             await _context.SaveChangesAsync();
-            TempData["Success"] = $"Đã thêm cầu thủ {player.Name} thành công.";
+            TempData["Success"] = $"Đã thêm {player.Name}.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -142,7 +142,7 @@ public class PlayersController : Controller
             {
                 _context.Update(player);
                 await _context.SaveChangesAsync();
-                TempData["Success"] = $"Đã cập nhật cầu thủ {player.Name}.";
+                TempData["Success"] = $"Đã cập nhật {player.Name}.";
                 return RedirectToAction(nameof(Index));
             }
             catch (DbUpdateConcurrencyException)
@@ -181,7 +181,7 @@ public class PlayersController : Controller
         {
             _context.Players.Remove(player);
             await _context.SaveChangesAsync();
-            TempData["Success"] = $"Đã xóa cầu thủ {player.Name}.";
+            TempData["Success"] = $"Đã xóa {player.Name}.";
         }
 
         return RedirectToAction(nameof(Index));

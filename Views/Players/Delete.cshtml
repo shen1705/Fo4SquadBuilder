@@ -1,22 +1,28 @@
 @model Fo4SquadBuilder.Models.Player
 @{
-    ViewData["Title"] = "Xóa Cầu thủ";
+    ViewData["Title"] = "Xóa cầu thủ";
 }
 
-<h2>Xác nhận xóa Cầu thủ</h2>
-<hr />
-<div class="alert alert-warning">
-    Bạn có chắc chắn muốn xóa cầu thủ <strong>[@Model.Season?.Code] @Model.Name</strong> (@Model.MainPosition?.Code - OVR @Model.OVR)?
-    @if (Model.TeamPlayers.Any())
-    {
-        <div class="mt-1 fw-semibold text-danger">
-            Lưu ý: Cầu thủ này đang thuộc @Model.TeamPlayers.Count đội hình và sẽ bị gỡ khỏi các đội hình đó.
-        </div>
-    }
+<div class="mb-4">
+    <div class="cc-kicker">CẦU THỦ / XÓA</div>
+    <h2 class="cc-title mb-0">Xác nhận xóa</h2>
 </div>
 
-<form asp-action="Delete" method="post">
-    <input type="hidden" asp-for="Id" />
-    <button type="submit" class="btn btn-danger">Xóa cầu thủ</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
-</form>
+<div class="cc-card cc-card-body" style="max-width: 560px;">
+    <p class="mb-2">
+        Xóa cầu thủ <span class="cc-badge me-1">@Model.Season?.Code</span><strong>@Model.Name</strong>
+        (<span class="font-mono">@Model.MainPosition?.Code · OVR @Model.OVR</span>)?
+    </p>
+    @if (Model.TeamPlayers.Any())
+    {
+        <div class="cc-alert cc-alert-warning small mb-3">
+            Cầu thủ này đang có trong <span class="font-mono">@Model.TeamPlayers.Count</span> đội hình và sẽ bị gỡ khỏi các đội đó.
+        </div>
+    }
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2 mt-3">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-cc-danger">Xóa cầu thủ</button>
+        <a asp-action="Index" class="btn btn-cc-outline">Hủy</a>
+    </form>
+</div>

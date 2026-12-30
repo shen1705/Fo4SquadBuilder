@@ -1,44 +1,47 @@
 @model Fo4SquadBuilder.Models.Team
 @{
-    ViewData["Title"] = "Sửa Đội hình";
+    ViewData["Title"] = "Sửa đội hình";
 }
 
-<h2>Chỉnh sửa Đội hình</h2>
-<hr />
+<div class="mb-4">
+    <div class="cc-kicker">ĐỘI HÌNH / CẬP NHẬT</div>
+    <h2 class="cc-title mb-0">@Model.Name</h2>
+</div>
+
 <div class="row">
     <div class="col-md-6">
-        <form asp-action="Edit" method="post" class="card border-0 shadow-sm p-4">
+        <form asp-action="Edit" method="post" class="cc-card cc-card-body">
             <input type="hidden" asp-for="Id" />
             <input type="hidden" asp-for="CreatedAt" />
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
 
             <div class="mb-3">
                 <label asp-for="Name" class="form-label"></label>
                 <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
+                <span asp-validation-for="Name" class="text-danger small"></span>
             </div>
 
             <div class="mb-3">
                 <label asp-for="Formation" class="form-label"></label>
-                <select asp-for="Formation" class="form-select">
+                <select asp-for="Formation" class="form-select font-mono">
                     <option value="4-3-3">4-3-3</option>
                     <option value="4-4-2">4-4-2</option>
                     <option value="4-2-3-1">4-2-3-1</option>
                     <option value="4-1-2-1-2">4-1-2-1-2</option>
                     <option value="3-5-2">3-5-2</option>
                 </select>
-                <span asp-validation-for="Formation" class="text-danger"></span>
+                <span asp-validation-for="Formation" class="text-danger small"></span>
             </div>
 
-            <div class="mb-3">
+            <div class="mb-4">
                 <label asp-for="MaxSalary" class="form-label"></label>
-                <input asp-for="MaxSalary" class="form-control" type="number" />
-                <span asp-validation-for="MaxSalary" class="text-danger"></span>
+                <input asp-for="MaxSalary" class="form-control font-mono" type="number" />
+                <span asp-validation-for="MaxSalary" class="text-danger small"></span>
             </div>
 
             <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
-                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Quay lại</a>
+                <button type="submit" class="btn btn-coral">Lưu thay đổi</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-cc-outline">Quay lại</a>
             </div>
         </form>
     </div>

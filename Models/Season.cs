@@ -6,12 +6,12 @@ public class Season
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Vui lòng nhập mã mùa thẻ.")]
+    [Required(ErrorMessage = "Nhập mã mùa.")]
     [StringLength(16)]
     [Display(Name = "Mã mùa")]
     public string Code { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Vui lòng nhập tên mùa thẻ.")]
+    [Required(ErrorMessage = "Nhập tên mùa thẻ.")]
     [StringLength(100)]
     [Display(Name = "Tên mùa thẻ")]
     public string Name { get; set; } = string.Empty;

@@ -11,7 +11,7 @@ public class TeamPlayer
     public Player? Player { get; set; }
 
     [Required]
-    [Display(Name = "Vị trí xếp đá")]
+    [Display(Name = "Vị trí đá")]
     public int AssignedPositionId { get; set; }
     public Position? AssignedPosition { get; set; }
 

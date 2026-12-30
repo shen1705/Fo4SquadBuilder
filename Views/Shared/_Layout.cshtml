@@ -1,73 +1,83 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - FO4 Squad Builder</title>
+    <title>@ViewData["Title"] — FO4 Squad</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Fo4SquadBuilder.styles.css" asp-append-version="true" />
 </head>
-<body class="bg-light">
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-dark bg-dark border-bottom shadow-sm mb-3">
+<body>
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-sm navbar-dark cc-navbar">
             <div class="container">
-                <a class="navbar-brand fw-bold text-warning" asp-controller="Home" asp-action="Index">
-                    ⚽ FO4 Squad Builder
+                <a class="navbar-brand cc-brand" asp-controller="Home" asp-action="Index">
+                    <span class="cc-brand-dot"></span>
+                    FO4.SQUAD
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between align-items-center">
+                    <ul class="navbar-nav gap-1 ms-sm-3">
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                            <a class="nav-link cc-nav-link @(currentController == "Home" ? "active" : "")"
+                               asp-controller="Home" asp-action="Index">Tổng quan</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Teams" asp-action="Index">Đội hình (Squad)</a>
+                            <a class="nav-link cc-nav-link @(currentController == "Teams" ? "active" : "")"
+                               asp-controller="Teams" asp-action="Index">Đội hình</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Players" asp-action="Index">Cầu thủ</a>
+                            <a class="nav-link cc-nav-link @(currentController == "Players" ? "active" : "")"
+                               asp-controller="Players" asp-action="Index">Cầu thủ</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Seasons" asp-action="Index">Mùa thẻ</a>
+                            <a class="nav-link cc-nav-link @(currentController == "Seasons" ? "active" : "")"
+                               asp-controller="Seasons" asp-action="Index">Mùa thẻ</a>
                         </li>
                     </ul>
-                    <span class="navbar-text text-secondary small d-none d-md-inline">
-                        EF Core Code First · ASP.NET Core MVC
-                    </span>
+                    <div class="mt-2 mt-sm-0">
+                        <a asp-controller="Teams" asp-action="Create" class="btn btn-coral btn-sm px-3">
+                            + Tạo đội hình
+                        </a>
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
 
-    <div class="container">
+    <div class="container py-4">
         @if (TempData["Success"] is string successMsg)
         {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @successMsg
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <div class="cc-alert cc-alert-success alert-dismissible fade show mb-4 d-flex justify-content-between align-items-center" role="alert">
+                <span>@successMsg</span>
+                <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="alert" aria-label="Đóng"></button>
             </div>
         }
         @if (TempData["Error"] is string errorMsg)
         {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                @errorMsg
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <div class="cc-alert cc-alert-danger alert-dismissible fade show mb-4 d-flex justify-content-between align-items-center" role="alert">
+                <span>@errorMsg</span>
+                <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="alert" aria-label="Đóng"></button>
             </div>
         }
 
-        <main role="main" class="pb-4">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted bg-white py-3 mt-4">
-        <div class="container d-flex justify-content-between small">
-            <span>&copy; 2026 - FO4 Squad Builder (ASP.NET Core MVC + EF Core Code First)</span>
-            <span>Quan hệ M–N: Team ↔ Player (TeamPlayer)</span>
+    <footer class="cc-footer">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="font-mono">FO4.SQUAD</span>
+            <span>Quản lý đội hình &amp; dữ liệu cầu thủ FC Online</span>
         </div>
     </footer>
 

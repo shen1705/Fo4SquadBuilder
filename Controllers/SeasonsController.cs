@@ -35,7 +35,7 @@ public class SeasonsController : Controller
         season.Code = season.Code.Trim().ToUpperInvariant();
         if (await _context.Seasons.AnyAsync(s => s.Code == season.Code))
         {
-            ModelState.AddModelError(nameof(Season.Code), "Mã mùa thẻ này đã tồn tại.");
+            ModelState.AddModelError(nameof(Season.Code), "Mã mùa đã tồn tại.");
         }
 
         if (ModelState.IsValid)
@@ -68,7 +68,7 @@ public class SeasonsController : Controller
         season.Code = season.Code.Trim().ToUpperInvariant();
         if (await _context.Seasons.AnyAsync(s => s.Code == season.Code && s.Id != season.Id))
         {
-            ModelState.AddModelError(nameof(Season.Code), "Mã mùa thẻ này đã tồn tại.");
+            ModelState.AddModelError(nameof(Season.Code), "Mã mùa đã tồn tại.");
         }
 
         if (ModelState.IsValid)
@@ -113,7 +113,7 @@ public class SeasonsController : Controller
 
         if (await _context.Players.AnyAsync(p => p.SeasonId == id))
         {
-            TempData["Error"] = $"Không thể xóa mùa thẻ {season.Code} vì đang có cầu thủ sử dụng.";
+            TempData["Error"] = $"Không thể xóa mùa {season.Code} vì đang có cầu thủ sử dụng.";
             return RedirectToAction(nameof(Index));
         }
 

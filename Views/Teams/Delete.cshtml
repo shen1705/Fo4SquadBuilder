@@ -1,17 +1,24 @@
 @model Fo4SquadBuilder.Models.Team
 @{
-    ViewData["Title"] = "Xóa Đội hình";
+    ViewData["Title"] = "Xóa đội hình";
 }
 
-<h2>Xác nhận xóa Đội hình</h2>
-<hr />
-<div class="alert alert-warning">
-    Bạn có chắc chắn muốn xóa đội hình <strong>@Model.Name</strong> (@Model.Formation)?
-    Đội hình hiện có <strong>@Model.TeamPlayers.Count</strong> cầu thủ được gán.
+<div class="mb-4">
+    <div class="cc-kicker">ĐỘI HÌNH / XÓA</div>
+    <h2 class="cc-title mb-0">Xác nhận xóa</h2>
 </div>
 
-<form asp-action="Delete" method="post">
-    <input type="hidden" asp-for="Id" />
-    <button type="submit" class="btn btn-danger">Xóa vĩnh viễn</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
-</form>
+<div class="cc-card cc-card-body" style="max-width: 560px;">
+    <p class="mb-2">
+        Xóa đội hình <strong>@Model.Name</strong> (<span class="font-mono">@Model.Formation</span>)?
+    </p>
+    <p class="text-secondary-cc small mb-4">
+        Đội hình hiện có <span class="font-mono">@Model.TeamPlayers.Count</span> cầu thủ được xếp. Thao tác này không thể hoàn tác.
+    </p>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-cc-danger">Xóa đội hình</button>
+        <a asp-action="Index" class="btn btn-cc-outline">Hủy</a>
+    </form>
+</div>

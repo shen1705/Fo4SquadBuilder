@@ -1,7 +1,6 @@
 {
   "meta": {
-    "source": "vn.fifaaddict.com (FC Online Server VN - Seed Dataset)",
-    "note": "Dữ liệu mẫu chuẩn hóa theo schema EF Core Code First. Các mùa mới nhất trên server VN (26TY, 25TS, 25TY, BDO, ICON). Có thể chạy script crawl_vn_fifaaddict.py khi mạng không timeout để cập nhật trực tiếp từ API VN.",
+    "source": "FC Online Sample Dataset",
     "maxSalaryDefault": 315,
     "generatedAt": "2026-12-30"
   },

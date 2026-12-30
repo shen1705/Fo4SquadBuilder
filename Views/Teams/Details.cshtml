@@ -279,8 +279,16 @@
                         <input type="hidden" name="teamId" value="@Model.Team.Id" />
 
                         <div class="mb-3">
-                            <label class="form-label">Cầu thủ</label>
-                            <select name="playerId" class="form-select" required>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label mb-0" for="playerSearchInput">Cầu thủ</label>
+                                <span id="playerMatchCount" class="small font-mono text-muted-cc">@availablePlayers.Count khả dụng</span>
+                            </div>
+                            <input type="text"
+                                   id="playerSearchInput"
+                                   class="form-control form-control-sm mb-2"
+                                   placeholder="Tìm nhanh tên, mùa (26TY, BDO), vị trí (ST, CB)..."
+                                   autocomplete="off" />
+                            <select name="playerId" id="playerSelect" class="form-select" size="5" required>
                                 @foreach (var p in availablePlayers)
                                 {
                                     <option value="@p.Value">@p.Text</option>
@@ -317,3 +325,45 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const searchInput = document.getElementById('playerSearchInput');
+            const selectEl = document.getElementById('playerSelect');
+            const countEl = document.getElementById('playerMatchCount');
+            if (!searchInput || !selectEl) return;
+
+            const allOptions = Array.from(selectEl.options).map(opt => ({
+                value: opt.value,
+                text: opt.text,
+                normalized: opt.text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+            }));
+
+            searchInput.addEventListener('input', function () {
+                const keyword = this.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+                const currentVal = selectEl.value;
+                const matched = keyword
+                    ? allOptions.filter(o => o.normalized.includes(keyword))
+                    : allOptions;
+
+                selectEl.innerHTML = '';
+                matched.forEach(o => {
+                    const opt = document.createElement('option');
+                    opt.value = o.value;
+                    opt.text = o.text;
+                    if (o.value === currentVal) opt.selected = true;
+                    selectEl.appendChild(opt);
+                });
+
+                if (selectEl.options.length > 0 && selectEl.selectedIndex < 0) {
+                    selectEl.selectedIndex = 0;
+                }
+
+                if (countEl) {
+                    countEl.textContent = `${matched.length} khả dụng`;
+                }
+            });
+        })();
+    </script>
+}

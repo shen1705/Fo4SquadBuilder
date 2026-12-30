@@ -1,33 +1,37 @@
 using System.Diagnostics;
-using Fo4SquadBuilder.Data;
 using Fo4SquadBuilder.Models;
+using Fo4SquadBuilder.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Fo4SquadBuilder.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly ITeamService _teamService;
+    private readonly IPlayerService _playerService;
+    private readonly ISeasonService _seasonService;
+    private readonly IPositionService _positionService;
 
-    public HomeController(AppDbContext context)
+    public HomeController(
+        ITeamService teamService,
+        IPlayerService playerService,
+        ISeasonService seasonService,
+        IPositionService positionService)
     {
-        _context = context;
+        _teamService = teamService;
+        _playerService = playerService;
+        _seasonService = seasonService;
+        _positionService = positionService;
     }
 
     public async Task<IActionResult> Index()
     {
-        ViewBag.TeamCount = await _context.Teams.CountAsync();
-        ViewBag.PlayerCount = await _context.Players.CountAsync();
-        ViewBag.SeasonCount = await _context.Seasons.CountAsync();
-        ViewBag.PositionCount = await _context.Positions.CountAsync();
+        ViewBag.TeamCount = await _teamService.GetTeamCountAsync();
+        ViewBag.PlayerCount = await _playerService.GetPlayerCountAsync();
+        ViewBag.SeasonCount = await _seasonService.GetSeasonCountAsync();
+        ViewBag.PositionCount = await _positionService.GetPositionCountAsync();
 
-        var recentTeams = await _context.Teams
-            .Include(t => t.TeamPlayers)
-            .OrderByDescending(t => t.CreatedAt)
-            .Take(5)
-            .ToListAsync();
-
+        var recentTeams = await _teamService.GetRecentTeamsAsync(5);
         return View(recentTeams);
     }
 

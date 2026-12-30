@@ -1,6 +1,5 @@
-using Fo4SquadBuilder.Data;
 using Fo4SquadBuilder.Models;
-using Fo4SquadBuilder.Models.ViewModels;
+using Fo4SquadBuilder.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -9,44 +8,18 @@ namespace Fo4SquadBuilder.Controllers;
 
 public class TeamsController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly ITeamService _teamService;
+    private readonly IPositionService _positionService;
 
-    public TeamsController(AppDbContext context)
+    public TeamsController(ITeamService teamService, IPositionService positionService)
     {
-        _context = context;
+        _teamService = teamService;
+        _positionService = positionService;
     }
 
     public async Task<IActionResult> Index(string? search)
     {
-        var query = _context.Teams
-            .Include(t => t.TeamPlayers)
-                .ThenInclude(tp => tp.Player)
-            .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var keyword = search.Trim();
-            query = query.Where(t => t.Name.Contains(keyword) || t.Formation.Contains(keyword));
-        }
-
-        var teams = await query.OrderByDescending(t => t.CreatedAt).ToListAsync();
-        var summaries = teams.Select(t =>
-        {
-            var starters = t.TeamPlayers.Where(tp => tp.IsStarter && tp.Player is not null).ToList();
-            var subs = t.TeamPlayers.Where(tp => !tp.IsStarter).ToList();
-
-            return new TeamSummaryViewModel
-            {
-                Team = t,
-                StarterCount = starters.Count,
-                SubCount = subs.Count,
-                TotalSalary = starters.Sum(tp => tp.Player!.Salary),
-                AvgOVR = starters.Count > 0
-                    ? Math.Round(starters.Average(tp => tp.Player!.OVR + SquadBuilderViewModel.GetEnhancementBonus(tp.EnhancementLevel)), 1)
-                    : 0
-            };
-        }).ToList();
-
+        var summaries = await _teamService.GetTeamSummariesAsync(search);
         ViewBag.Search = search;
         return View(summaries);
     }
@@ -55,65 +28,11 @@ public class TeamsController : Controller
     {
         if (id is null) return NotFound();
 
-        var team = await _context.Teams
-            .Include(t => t.TeamPlayers)
-                .ThenInclude(tp => tp.Player)
-                    .ThenInclude(p => p!.Season)
-            .Include(t => t.TeamPlayers)
-                .ThenInclude(tp => tp.Player)
-                    .ThenInclude(p => p!.MainPosition)
-            .Include(t => t.TeamPlayers)
-                .ThenInclude(tp => tp.AssignedPosition)
-            .FirstOrDefaultAsync(t => t.Id == id);
+        var vm = await _teamService.GetSquadBuilderAsync(id.Value);
+        if (vm is null) return NotFound();
 
-        if (team is null) return NotFound();
-
-        var slots = team.TeamPlayers
-            .Where(tp => tp.Player is not null && tp.AssignedPosition is not null)
-            .Select(tp => new SquadSlotItem
-            {
-                Link = tp,
-                Player = tp.Player!,
-                AssignedPosition = tp.AssignedPosition!,
-                Bonus = SquadBuilderViewModel.GetEnhancementBonus(tp.EnhancementLevel)
-            })
-            .ToList();
-
-        var starters = slots
-            .Where(s => s.Link.IsStarter)
-            .OrderBy(s => LineOrder(s.AssignedPosition.LineGroup))
-            .ThenBy(s => s.AssignedPosition.Id)
-            .ToList();
-
-        var subs = slots
-            .Where(s => !s.Link.IsStarter)
-            .OrderByDescending(s => s.EffectiveOVR)
-            .ToList();
-
-        var vm = new SquadBuilderViewModel
-        {
-            Team = team,
-            Starters = starters,
-            Substitutes = subs,
-            TotalSalary = starters.Sum(s => s.Player.Salary),
-            AvgOVR = starters.Count > 0 ? Math.Round(starters.Average(s => s.EffectiveOVR), 1) : 0,
-            AvgPAC = starters.Count > 0 ? Math.Round(starters.Average(s => s.EffectivePAC), 1) : 0,
-            AvgSHO = starters.Count > 0 ? Math.Round(starters.Average(s => s.EffectiveSHO), 1) : 0,
-            AvgPAS = starters.Count > 0 ? Math.Round(starters.Average(s => s.EffectivePAS), 1) : 0,
-            AvgDRI = starters.Count > 0 ? Math.Round(starters.Average(s => s.EffectiveDRI), 1) : 0,
-            AvgDEF = starters.Count > 0 ? Math.Round(starters.Average(s => s.EffectiveDEF), 1) : 0,
-            AvgPHY = starters.Count > 0 ? Math.Round(starters.Average(s => s.EffectivePHY), 1) : 0
-        };
-
-        var existingPlayerIds = team.TeamPlayers.Select(tp => tp.PlayerId).ToHashSet();
-        var availablePlayers = await _context.Players
-            .Include(p => p.Season)
-            .Include(p => p.MainPosition)
-            .Where(p => !existingPlayerIds.Contains(p.Id))
-            .OrderByDescending(p => p.OVR)
-            .ToListAsync();
-
-        var positions = await _context.Positions.OrderBy(p => p.Id).ToListAsync();
+        var availablePlayers = await _teamService.GetAvailablePlayersAsync(vm.Team);
+        var positions = await _positionService.GetAllPositionsAsync();
 
         ViewBag.AvailablePlayers = availablePlayers.Select(p => new SelectListItem
         {
@@ -138,9 +57,7 @@ public class TeamsController : Controller
     {
         if (ModelState.IsValid)
         {
-            team.CreatedAt = DateTime.Now;
-            _context.Teams.Add(team);
-            await _context.SaveChangesAsync();
+            await _teamService.CreateTeamAsync(team);
             TempData["Success"] = $"Đã tạo đội hình \"{team.Name}\".";
             return RedirectToAction(nameof(Details), new { id = team.Id });
         }
@@ -152,7 +69,7 @@ public class TeamsController : Controller
     {
         if (id is null) return NotFound();
 
-        var team = await _context.Teams.FindAsync(id);
+        var team = await _teamService.GetTeamByIdAsync(id.Value);
         if (team is null) return NotFound();
 
         return View(team);
@@ -168,14 +85,13 @@ public class TeamsController : Controller
         {
             try
             {
-                _context.Update(team);
-                await _context.SaveChangesAsync();
+                await _teamService.UpdateTeamAsync(team);
                 TempData["Success"] = $"Đã cập nhật đội hình \"{team.Name}\".";
                 return RedirectToAction(nameof(Details), new { id = team.Id });
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!await _context.Teams.AnyAsync(t => t.Id == team.Id))
+                if (!await _teamService.TeamExistsAsync(team.Id))
                     return NotFound();
                 throw;
             }
@@ -188,10 +104,7 @@ public class TeamsController : Controller
     {
         if (id is null) return NotFound();
 
-        var team = await _context.Teams
-            .Include(t => t.TeamPlayers)
-            .FirstOrDefaultAsync(t => t.Id == id);
-
+        var team = await _teamService.GetTeamForDeleteAsync(id.Value);
         if (team is null) return NotFound();
 
         return View(team);
@@ -201,12 +114,10 @@ public class TeamsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var team = await _context.Teams.FindAsync(id);
-        if (team is not null)
+        var deletedName = await _teamService.DeleteTeamAsync(id);
+        if (deletedName is not null)
         {
-            _context.Teams.Remove(team);
-            await _context.SaveChangesAsync();
-            TempData["Success"] = $"Đã xóa đội hình \"{team.Name}\".";
+            TempData["Success"] = $"Đã xóa đội hình \"{deletedName}\".";
         }
 
         return RedirectToAction(nameof(Index));
@@ -216,52 +127,8 @@ public class TeamsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddPlayer(int teamId, int playerId, int assignedPositionId, int enhancementLevel = 5, bool isStarter = true)
     {
-        var teamExists = await _context.Teams.AnyAsync(t => t.Id == teamId);
-        var playerExists = await _context.Players.AnyAsync(p => p.Id == playerId);
-        var posExists = await _context.Positions.AnyAsync(p => p.Id == assignedPositionId);
-
-        if (!teamExists || !playerExists || !posExists)
-        {
-            TempData["Error"] = "Thông tin đội hình, cầu thủ hoặc vị trí không hợp lệ.";
-            return RedirectToAction(nameof(Details), new { id = teamId });
-        }
-
-        var duplicate = await _context.TeamPlayers
-            .AnyAsync(tp => tp.TeamId == teamId && tp.PlayerId == playerId);
-        if (duplicate)
-        {
-            TempData["Error"] = "Cầu thủ này đã có trong đội hình.";
-            return RedirectToAction(nameof(Details), new { id = teamId });
-        }
-
-        var currentCount = await _context.TeamPlayers
-            .CountAsync(tp => tp.TeamId == teamId && tp.IsStarter == isStarter);
-
-        if (isStarter && currentCount >= 11)
-        {
-            TempData["Error"] = "Đội hình chính đã đủ 11 cầu thủ. Bỏ chọn Đá chính để thêm vào dự bị.";
-            return RedirectToAction(nameof(Details), new { id = teamId });
-        }
-
-        if (!isStarter && currentCount >= 7)
-        {
-            TempData["Error"] = "Danh sách dự bị đã đủ 7 cầu thủ.";
-            return RedirectToAction(nameof(Details), new { id = teamId });
-        }
-
-        var link = new TeamPlayer
-        {
-            TeamId = teamId,
-            PlayerId = playerId,
-            AssignedPositionId = assignedPositionId,
-            EnhancementLevel = Math.Clamp(enhancementLevel, 1, 8),
-            IsStarter = isStarter
-        };
-
-        _context.TeamPlayers.Add(link);
-        await _context.SaveChangesAsync();
-
-        TempData["Success"] = "Đã thêm cầu thủ vào đội hình.";
+        var result = await _teamService.AddPlayerToTeamAsync(teamId, playerId, assignedPositionId, enhancementLevel, isStarter);
+        TempData[result.Success ? "Success" : "Error"] = result.Message;
         return RedirectToAction(nameof(Details), new { id = teamId });
     }
 
@@ -269,39 +136,8 @@ public class TeamsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdatePlayerSlot(int teamId, int playerId, int assignedPositionId, int enhancementLevel, bool isStarter)
     {
-        var link = await _context.TeamPlayers
-            .FirstOrDefaultAsync(tp => tp.TeamId == teamId && tp.PlayerId == playerId);
-
-        if (link is null)
-        {
-            TempData["Error"] = "Không tìm thấy cầu thủ trong đội hình.";
-            return RedirectToAction(nameof(Details), new { id = teamId });
-        }
-
-        if (link.IsStarter != isStarter)
-        {
-            var targetCount = await _context.TeamPlayers
-                .CountAsync(tp => tp.TeamId == teamId && tp.IsStarter == isStarter);
-
-            if (isStarter && targetCount >= 11)
-            {
-                TempData["Error"] = "Đội hình chính đã đủ 11 cầu thủ.";
-                return RedirectToAction(nameof(Details), new { id = teamId });
-            }
-
-            if (!isStarter && targetCount >= 7)
-            {
-                TempData["Error"] = "Danh sách dự bị đã đủ 7 cầu thủ.";
-                return RedirectToAction(nameof(Details), new { id = teamId });
-            }
-        }
-
-        link.AssignedPositionId = assignedPositionId;
-        link.EnhancementLevel = Math.Clamp(enhancementLevel, 1, 8);
-        link.IsStarter = isStarter;
-
-        await _context.SaveChangesAsync();
-        TempData["Success"] = "Đã cập nhật vị trí và mức thẻ.";
+        var result = await _teamService.UpdatePlayerSlotAsync(teamId, playerId, assignedPositionId, enhancementLevel, isStarter);
+        TempData[result.Success ? "Success" : "Error"] = result.Message;
         return RedirectToAction(nameof(Details), new { id = teamId });
     }
 
@@ -309,25 +145,12 @@ public class TeamsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemovePlayer(int teamId, int playerId)
     {
-        var link = await _context.TeamPlayers
-            .FirstOrDefaultAsync(tp => tp.TeamId == teamId && tp.PlayerId == playerId);
-
-        if (link is not null)
+        var result = await _teamService.RemovePlayerFromTeamAsync(teamId, playerId);
+        if (result.Success)
         {
-            _context.TeamPlayers.Remove(link);
-            await _context.SaveChangesAsync();
-            TempData["Success"] = "Đã gỡ cầu thủ khỏi đội hình.";
+            TempData["Success"] = result.Message;
         }
 
         return RedirectToAction(nameof(Details), new { id = teamId });
     }
-
-    private static int LineOrder(string lineGroup) => lineGroup switch
-    {
-        "FW" => 1,
-        "MF" => 2,
-        "DF" => 3,
-        "GK" => 4,
-        _ => 5
-    };
 }

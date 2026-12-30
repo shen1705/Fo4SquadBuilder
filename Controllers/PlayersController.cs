@@ -1,5 +1,5 @@
-using Fo4SquadBuilder.Data;
 using Fo4SquadBuilder.Models;
+using Fo4SquadBuilder.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -8,59 +8,32 @@ namespace Fo4SquadBuilder.Controllers;
 
 public class PlayersController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly IPlayerService _playerService;
+    private readonly ISeasonService _seasonService;
+    private readonly IPositionService _positionService;
 
-    public PlayersController(AppDbContext context)
+    public PlayersController(
+        IPlayerService playerService,
+        ISeasonService seasonService,
+        IPositionService positionService)
     {
-        _context = context;
+        _playerService = playerService;
+        _seasonService = seasonService;
+        _positionService = positionService;
     }
 
     public async Task<IActionResult> Index(string? search, int? seasonId, int? positionId, int? maxSalary, string? sortBy)
     {
-        var query = _context.Players
-            .Include(p => p.Season)
-            .Include(p => p.MainPosition)
-            .Include(p => p.TeamPlayers)
-            .AsQueryable();
+        var players = await _playerService.SearchPlayersAsync(search, seasonId, positionId, maxSalary, sortBy);
 
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var keyword = search.Trim();
-            query = query.Where(p => p.Name.Contains(keyword));
-        }
-
-        if (seasonId.HasValue)
-        {
-            query = query.Where(p => p.SeasonId == seasonId.Value);
-        }
-
-        if (positionId.HasValue)
-        {
-            query = query.Where(p => p.MainPositionId == positionId.Value);
-        }
-
-        if (maxSalary.HasValue)
-        {
-            query = query.Where(p => p.Salary <= maxSalary.Value);
-        }
-
-        query = sortBy switch
-        {
-            "salary_asc" => query.OrderBy(p => p.Salary).ThenByDescending(p => p.OVR),
-            "pac_desc" => query.OrderByDescending(p => p.PAC).ThenByDescending(p => p.OVR),
-            "name_asc" => query.OrderBy(p => p.Name),
-            _ => query.OrderByDescending(p => p.OVR).ThenBy(p => p.Salary)
-        };
-
-        ViewBag.Seasons = new SelectList(await _context.Seasons.OrderBy(s => s.Code).ToListAsync(), "Id", "Code", seasonId);
-        ViewBag.Positions = new SelectList(await _context.Positions.OrderBy(p => p.Id).ToListAsync(), "Id", "Code", positionId);
+        ViewBag.Seasons = new SelectList(await _seasonService.GetAllSeasonsOrderedAsync(), "Id", "Code", seasonId);
+        ViewBag.Positions = new SelectList(await _positionService.GetAllPositionsAsync(), "Id", "Code", positionId);
         ViewBag.Search = search;
         ViewBag.SeasonId = seasonId;
         ViewBag.PositionId = positionId;
         ViewBag.MaxSalary = maxSalary;
         ViewBag.SortBy = sortBy ?? "ovr_desc";
 
-        var players = await query.ToListAsync();
         return View(players);
     }
 
@@ -68,15 +41,7 @@ public class PlayersController : Controller
     {
         if (id is null) return NotFound();
 
-        var player = await _context.Players
-            .Include(p => p.Season)
-            .Include(p => p.MainPosition)
-            .Include(p => p.TeamPlayers)
-                .ThenInclude(tp => tp.Team)
-            .Include(p => p.TeamPlayers)
-                .ThenInclude(tp => tp.AssignedPosition)
-            .FirstOrDefaultAsync(p => p.Id == id);
-
+        var player = await _playerService.GetPlayerDetailsAsync(id.Value);
         if (player is null) return NotFound();
 
         return View(player);
@@ -106,8 +71,7 @@ public class PlayersController : Controller
     {
         if (ModelState.IsValid)
         {
-            _context.Players.Add(player);
-            await _context.SaveChangesAsync();
+            await _playerService.CreatePlayerAsync(player);
             TempData["Success"] = $"Đã thêm {player.Name}.";
             return RedirectToAction(nameof(Index));
         }
@@ -120,7 +84,7 @@ public class PlayersController : Controller
     {
         if (id is null) return NotFound();
 
-        var player = await _context.Players.FindAsync(id);
+        var player = await _playerService.GetPlayerByIdAsync(id.Value);
         if (player is null) return NotFound();
 
         await PopulateDropdownsAsync(player.SeasonId, player.MainPositionId);
@@ -140,14 +104,13 @@ public class PlayersController : Controller
         {
             try
             {
-                _context.Update(player);
-                await _context.SaveChangesAsync();
+                await _playerService.UpdatePlayerAsync(player);
                 TempData["Success"] = $"Đã cập nhật {player.Name}.";
                 return RedirectToAction(nameof(Index));
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!await _context.Players.AnyAsync(p => p.Id == player.Id))
+                if (!await _playerService.PlayerExistsAsync(player.Id))
                     return NotFound();
                 throw;
             }
@@ -161,12 +124,7 @@ public class PlayersController : Controller
     {
         if (id is null) return NotFound();
 
-        var player = await _context.Players
-            .Include(p => p.Season)
-            .Include(p => p.MainPosition)
-            .Include(p => p.TeamPlayers)
-            .FirstOrDefaultAsync(p => p.Id == id);
-
+        var player = await _playerService.GetPlayerForDeleteAsync(id.Value);
         if (player is null) return NotFound();
 
         return View(player);
@@ -176,12 +134,10 @@ public class PlayersController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var player = await _context.Players.FindAsync(id);
-        if (player is not null)
+        var deletedName = await _playerService.DeletePlayerAsync(id);
+        if (deletedName is not null)
         {
-            _context.Players.Remove(player);
-            await _context.SaveChangesAsync();
-            TempData["Success"] = $"Đã xóa {player.Name}.";
+            TempData["Success"] = $"Đã xóa {deletedName}.";
         }
 
         return RedirectToAction(nameof(Index));
@@ -189,8 +145,8 @@ public class PlayersController : Controller
 
     private async Task PopulateDropdownsAsync(int? selectedSeasonId = null, int? selectedPositionId = null)
     {
-        var seasons = await _context.Seasons.OrderBy(s => s.Code).ToListAsync();
-        var positions = await _context.Positions.OrderBy(p => p.Id).ToListAsync();
+        var seasons = await _seasonService.GetAllSeasonsOrderedAsync();
+        var positions = await _positionService.GetAllPositionsAsync();
 
         ViewBag.SeasonId = new SelectList(seasons, "Id", "Code", selectedSeasonId);
         ViewBag.MainPositionId = new SelectList(positions, "Id", "Code", selectedPositionId);

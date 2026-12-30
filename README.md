@@ -3,6 +3,8 @@
 Ứng dụng web xây dựng và quản lý đội hình FC Online viết bằng **ASP.NET Core MVC (.NET 10)** và **Entity Framework Core Code First** trên **SQL Server**.
 
 ## Chức năng chính
+- **Kiến trúc phân tầng (4 lớp) với Dependency Injection:**
+  - `Controllers/` → `Services/` (Business Logic Layer) → `Repositories/` (Data Access Layer) → `Data/AppDbContext` (EF Core Code First).
 - **Cơ sở dữ liệu Code First (5 bảng):**
   - Quan hệ nhiều–nhiều (`Team` ↔ `Player`) thông qua bảng trung gian `TeamPlayer` (`TeamId`, `PlayerId`, `AssignedPositionId`, `EnhancementLevel`, `IsStarter`).
   - Quan hệ một–nhiều: `Season` → `Player`, `Position` → `Player`, `Position` → `TeamPlayer`.

@@ -1,5 +1,5 @@
-using Fo4SquadBuilder.Data;
 using Fo4SquadBuilder.Models;
+using Fo4SquadBuilder.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,19 +7,16 @@ namespace Fo4SquadBuilder.Controllers;
 
 public class SeasonsController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly ISeasonService _seasonService;
 
-    public SeasonsController(AppDbContext context)
+    public SeasonsController(ISeasonService seasonService)
     {
-        _context = context;
+        _seasonService = seasonService;
     }
 
     public async Task<IActionResult> Index()
     {
-        var seasons = await _context.Seasons
-            .Include(s => s.Players)
-            .OrderBy(s => s.Code)
-            .ToListAsync();
+        var seasons = await _seasonService.GetAllSeasonsWithPlayersAsync();
         return View(seasons);
     }
 
@@ -32,16 +29,15 @@ public class SeasonsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Code,Name,IconUrl")] Season season)
     {
-        season.Code = season.Code.Trim().ToUpperInvariant();
-        if (await _context.Seasons.AnyAsync(s => s.Code == season.Code))
+        season.Code = _seasonService.NormalizeCode(season.Code);
+        if (await _seasonService.IsCodeDuplicateAsync(season.Code))
         {
             ModelState.AddModelError(nameof(Season.Code), "Mã mùa đã tồn tại.");
         }
 
         if (ModelState.IsValid)
         {
-            _context.Seasons.Add(season);
-            await _context.SaveChangesAsync();
+            await _seasonService.CreateSeasonAsync(season);
             TempData["Success"] = $"Đã thêm mùa thẻ {season.Code}.";
             return RedirectToAction(nameof(Index));
         }
@@ -53,7 +49,7 @@ public class SeasonsController : Controller
     {
         if (id is null) return NotFound();
 
-        var season = await _context.Seasons.FindAsync(id);
+        var season = await _seasonService.GetSeasonByIdAsync(id.Value);
         if (season is null) return NotFound();
 
         return View(season);
@@ -65,8 +61,8 @@ public class SeasonsController : Controller
     {
         if (id != season.Id) return NotFound();
 
-        season.Code = season.Code.Trim().ToUpperInvariant();
-        if (await _context.Seasons.AnyAsync(s => s.Code == season.Code && s.Id != season.Id))
+        season.Code = _seasonService.NormalizeCode(season.Code);
+        if (await _seasonService.IsCodeDuplicateAsync(season.Code, season.Id))
         {
             ModelState.AddModelError(nameof(Season.Code), "Mã mùa đã tồn tại.");
         }
@@ -75,14 +71,13 @@ public class SeasonsController : Controller
         {
             try
             {
-                _context.Update(season);
-                await _context.SaveChangesAsync();
+                await _seasonService.UpdateSeasonAsync(season);
                 TempData["Success"] = $"Đã cập nhật mùa thẻ {season.Code}.";
                 return RedirectToAction(nameof(Index));
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!await _context.Seasons.AnyAsync(s => s.Id == season.Id))
+                if (!await _seasonService.SeasonExistsAsync(season.Id))
                     return NotFound();
                 throw;
             }
@@ -95,10 +90,7 @@ public class SeasonsController : Controller
     {
         if (id is null) return NotFound();
 
-        var season = await _context.Seasons
-            .Include(s => s.Players)
-            .FirstOrDefaultAsync(s => s.Id == id);
-
+        var season = await _seasonService.GetSeasonForDeleteAsync(id.Value);
         if (season is null) return NotFound();
 
         return View(season);
@@ -108,18 +100,8 @@ public class SeasonsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var season = await _context.Seasons.FindAsync(id);
-        if (season is null) return RedirectToAction(nameof(Index));
-
-        if (await _context.Players.AnyAsync(p => p.SeasonId == id))
-        {
-            TempData["Error"] = $"Không thể xóa mùa {season.Code} vì đang có cầu thủ sử dụng.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        _context.Seasons.Remove(season);
-        await _context.SaveChangesAsync();
-        TempData["Success"] = $"Đã xóa mùa thẻ {season.Code}.";
+        var result = await _seasonService.DeleteSeasonAsync(id);
+        TempData[result.Success ? "Success" : "Error"] = result.Message;
         return RedirectToAction(nameof(Index));
     }
 }

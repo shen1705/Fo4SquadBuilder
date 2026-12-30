@@ -27,7 +27,15 @@
                 @foreach (var s in Model)
                 {
                     <tr>
-                        <td><span class="cc-badge cc-badge-coral">@s.Code</span></td>
+                        <td>
+                            <div class="d-inline-flex align-items-center gap-2">
+                                @if (!string.IsNullOrWhiteSpace(s.IconUrl))
+                                {
+                                    <img src="@s.IconUrl" alt="@s.Code" class="season-icon-lg" onerror="this.style.display='none'" />
+                                }
+                                <span class="cc-badge cc-badge-coral">@s.Code</span>
+                            </div>
+                        </td>
                         <td class="fw-medium">@s.Name</td>
                         <td class="text-center font-mono">@s.Players.Count</td>
                         <td class="text-end">

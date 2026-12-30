@@ -61,6 +61,12 @@
         <div class="col-6 col-md-2"><label asp-for="DRI" class="form-label"></label><input asp-for="DRI" class="form-control font-mono" type="number" /></div>
         <div class="col-6 col-md-2"><label asp-for="DEF" class="form-label"></label><input asp-for="DEF" class="form-control font-mono" type="number" /></div>
         <div class="col-6 col-md-2"><label asp-for="PHY" class="form-label"></label><input asp-for="PHY" class="form-control font-mono" type="number" /></div>
+
+        <div class="col-12">
+            <label asp-for="ImageUrl" class="form-label"></label>
+            <input asp-for="ImageUrl" class="form-control font-mono" placeholder="/images/players/... hoặc https://..." />
+            <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+        </div>
     </div>
 
     <div class="mt-4 d-flex gap-2">

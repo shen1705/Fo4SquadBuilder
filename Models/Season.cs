@@ -16,5 +16,9 @@ public class Season
     [Display(Name = "Tên mùa thẻ")]
     public string Name { get; set; } = string.Empty;
 
+    [StringLength(300)]
+    [Display(Name = "Ảnh biểu tượng")]
+    public string? IconUrl { get; set; }
+
     public ICollection<Player> Players { get; set; } = new List<Player>();
 }

@@ -13,10 +13,22 @@
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
-    <div>
-        <div class="cc-kicker">CẦU THỦ · @Model.Season?.Code · @Model.MainPosition?.Code</div>
-        <h2 class="cc-title mb-1">@Model.Name</h2>
-        <div class="cc-subtitle">@Model.Season?.Name · @Model.MainPosition?.Name</div>
+    <div class="d-flex align-items-center gap-3">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="player-avatar-lg" onerror="this.style.display='none'" />
+        }
+        <div>
+            <div class="cc-kicker d-flex align-items-center gap-2">
+                @if (!string.IsNullOrWhiteSpace(Model.Season?.IconUrl))
+                {
+                    <img src="@Model.Season.IconUrl" alt="@Model.Season.Code" class="season-icon" onerror="this.style.display='none'" />
+                }
+                <span>CẦU THỦ · @Model.Season?.Code · @Model.MainPosition?.Code</span>
+            </div>
+            <h2 class="cc-title mb-1">@Model.Name</h2>
+            <div class="cc-subtitle">@Model.Season?.Name · @Model.MainPosition?.Name</div>
+        </div>
     </div>
     <div class="d-flex gap-2">
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-cc-outline btn-sm">Sửa</a>

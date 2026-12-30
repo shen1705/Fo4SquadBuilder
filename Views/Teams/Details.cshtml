@@ -102,14 +102,24 @@
                                 <div class="col-md-6">
                                     <div class="player-slot-card">
                                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                            <div>
-                                                <span class="cc-badge pos-badge-@slot.AssignedPosition.LineGroup me-1">@slot.AssignedPosition.Code</span>
-                                                <a asp-controller="Players" asp-action="Details" asp-route-id="@slot.Player.Id" class="fw-semibold">
-                                                    @slot.Player.Name
-                                                </a>
-                                                <div class="mt-1 d-flex align-items-center gap-1">
-                                                    <span class="cc-badge">@slot.Player.Season?.Code</span>
-                                                    <span class="cc-badge cc-badge-coral">+@slot.Link.EnhancementLevel</span>
+                                            <div class="d-flex align-items-center gap-2">
+                                                @if (!string.IsNullOrWhiteSpace(slot.Player.ImageUrl))
+                                                {
+                                                    <img src="@slot.Player.ImageUrl" alt="@slot.Player.Name" class="player-avatar" onerror="this.style.display='none'" />
+                                                }
+                                                <div>
+                                                    <span class="cc-badge pos-badge-@slot.AssignedPosition.LineGroup me-1">@slot.AssignedPosition.Code</span>
+                                                    <a asp-controller="Players" asp-action="Details" asp-route-id="@slot.Player.Id" class="fw-semibold">
+                                                        @slot.Player.Name
+                                                    </a>
+                                                    <div class="mt-1 d-flex align-items-center gap-1">
+                                                        @if (!string.IsNullOrWhiteSpace(slot.Player.Season?.IconUrl))
+                                                        {
+                                                            <img src="@slot.Player.Season.IconUrl" alt="@slot.Player.Season.Code" class="season-icon" onerror="this.style.display='none'" />
+                                                        }
+                                                        <span class="cc-badge">@slot.Player.Season?.Code</span>
+                                                        <span class="cc-badge cc-badge-coral">+@slot.Link.EnhancementLevel</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div class="text-end font-mono">
@@ -189,11 +199,25 @@
                                 {
                                     <tr>
                                         <td>
-                                            <span class="cc-badge me-1">@sub.Player.Season?.Code</span>
-                                            <a asp-controller="Players" asp-action="Details" asp-route-id="@sub.Player.Id" class="fw-medium">
-                                                @sub.Player.Name
-                                            </a>
-                                            <div class="small font-mono text-muted-cc">OVR @sub.EffectiveOVR · Lương @sub.Player.Salary</div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                @if (!string.IsNullOrWhiteSpace(sub.Player.ImageUrl))
+                                                {
+                                                    <img src="@sub.Player.ImageUrl" alt="@sub.Player.Name" class="player-avatar-sm" onerror="this.style.display='none'" />
+                                                }
+                                                <div>
+                                                    <div class="d-flex align-items-center gap-1">
+                                                        @if (!string.IsNullOrWhiteSpace(sub.Player.Season?.IconUrl))
+                                                        {
+                                                            <img src="@sub.Player.Season.IconUrl" alt="@sub.Player.Season.Code" class="season-icon" onerror="this.style.display='none'" />
+                                                        }
+                                                        <span class="cc-badge">@sub.Player.Season?.Code</span>
+                                                        <a asp-controller="Players" asp-action="Details" asp-route-id="@sub.Player.Id" class="fw-medium">
+                                                            @sub.Player.Name
+                                                        </a>
+                                                    </div>
+                                                    <div class="small font-mono text-muted-cc">OVR @sub.EffectiveOVR · Lương @sub.Player.Salary</div>
+                                                </div>
+                                            </div>
                                         </td>
                                         <td>
                                             <form asp-action="UpdatePlayerSlot" method="post" class="d-flex flex-wrap gap-1 align-items-center">

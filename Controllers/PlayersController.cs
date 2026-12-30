@@ -101,7 +101,7 @@ public class PlayersController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        [Bind("Name,SeasonId,MainPositionId,OVR,Salary,PAC,SHO,PAS,DRI,DEF,PHY,Height,Weight,BodyType")]
+        [Bind("Name,SeasonId,MainPositionId,OVR,Salary,PAC,SHO,PAS,DRI,DEF,PHY,Height,Weight,BodyType,ImageUrl")]
         Player player)
     {
         if (ModelState.IsValid)
@@ -131,7 +131,7 @@ public class PlayersController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
         int id,
-        [Bind("Id,Name,SeasonId,MainPositionId,OVR,Salary,PAC,SHO,PAS,DRI,DEF,PHY,Height,Weight,BodyType")]
+        [Bind("Id,Name,SeasonId,MainPositionId,OVR,Salary,PAC,SHO,PAS,DRI,DEF,PHY,Height,Weight,BodyType,ImageUrl")]
         Player player)
     {
         if (id != player.Id) return NotFound();

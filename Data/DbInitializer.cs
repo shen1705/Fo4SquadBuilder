@@ -12,7 +12,7 @@ public static class DbInitializer
         List<PlayerDto> Players,
         List<TeamDto> Teams);
 
-    private record SeasonDto(string Code, string Name);
+    private record SeasonDto(string Code, string Name, string? IconUrl);
     private record PositionDto(string Code, string Name, string LineGroup);
     private record PlayerDto(
         string Name,
@@ -28,7 +28,8 @@ public static class DbInitializer
         int PHY,
         int Height,
         int Weight,
-        string BodyType);
+        string BodyType,
+        string? ImageUrl);
 
     private record TeamDto(
         string Name,
@@ -45,7 +46,6 @@ public static class DbInitializer
     public static async Task SeedAsync(AppDbContext db, string jsonPath)
     {
         await db.Database.MigrateAsync();
-        if (await db.Seasons.AnyAsync()) return;
         if (!File.Exists(jsonPath)) return;
 
         var json = await File.ReadAllTextAsync(jsonPath);
@@ -55,8 +55,14 @@ public static class DbInitializer
 
         if (data is null) return;
 
+        if (await db.Seasons.AnyAsync())
+        {
+            await BackfillMediaUrlsAsync(db, data);
+            return;
+        }
+
         var seasons = data.Seasons
-            .Select(s => new Season { Code = s.Code, Name = s.Name })
+            .Select(s => new Season { Code = s.Code, Name = s.Name, IconUrl = s.IconUrl })
             .ToList();
         var positions = data.Positions
             .Select(p => new Position { Code = p.Code, Name = p.Name, LineGroup = p.LineGroup })
@@ -86,7 +92,8 @@ public static class DbInitializer
                 PHY = p.PHY,
                 Height = p.Height,
                 Weight = p.Weight,
-                BodyType = p.BodyType
+                BodyType = p.BodyType,
+                ImageUrl = p.ImageUrl
             })
             .ToList();
 
@@ -125,6 +132,45 @@ public static class DbInitializer
                 });
 
             db.TeamPlayers.AddRange(links);
+            await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task BackfillMediaUrlsAsync(AppDbContext db, SeedRoot data)
+    {
+        var seasonIcons = data.Seasons
+            .Where(s => !string.IsNullOrWhiteSpace(s.IconUrl))
+            .ToDictionary(s => s.Code, s => s.IconUrl!, StringComparer.OrdinalIgnoreCase);
+
+        var playerImages = data.Players
+            .Where(p => !string.IsNullOrWhiteSpace(p.ImageUrl))
+            .GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().ImageUrl!, StringComparer.OrdinalIgnoreCase);
+
+        var changed = false;
+
+        var seasonsMissingIcon = await db.Seasons.Where(s => string.IsNullOrEmpty(s.IconUrl)).ToListAsync();
+        foreach (var s in seasonsMissingIcon)
+        {
+            if (seasonIcons.TryGetValue(s.Code, out var iconUrl))
+            {
+                s.IconUrl = iconUrl;
+                changed = true;
+            }
+        }
+
+        var playersMissingImg = await db.Players.Where(p => string.IsNullOrEmpty(p.ImageUrl)).ToListAsync();
+        foreach (var p in playersMissingImg)
+        {
+            if (playerImages.TryGetValue(p.Name, out var imgUrl))
+            {
+                p.ImageUrl = imgUrl;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
             await db.SaveChangesAsync();
         }
     }

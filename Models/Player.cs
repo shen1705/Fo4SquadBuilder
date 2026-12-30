@@ -37,6 +37,10 @@ public class Player
     [Display(Name = "Thể hình")]
     public string BodyType { get; set; } = "Trung bình";
 
+    [StringLength(300)]
+    [Display(Name = "Ảnh cầu thủ")]
+    public string? ImageUrl { get; set; }
+
     [Required(ErrorMessage = "Chọn mùa thẻ.")]
     [Display(Name = "Mùa thẻ")]
     public int SeasonId { get; set; }

@@ -75,9 +75,23 @@
                 {
                     <tr>
                         <td class="fw-medium">
-                            <a asp-action="Details" asp-route-id="@p.Id">@p.Name</a>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!string.IsNullOrWhiteSpace(p.ImageUrl))
+                                {
+                                    <img src="@p.ImageUrl" alt="@p.Name" class="player-avatar-sm" onerror="this.style.display='none'" />
+                                }
+                                <a asp-action="Details" asp-route-id="@p.Id">@p.Name</a>
+                            </div>
                         </td>
-                        <td><span class="cc-badge">@p.Season?.Code</span></td>
+                        <td>
+                            <div class="d-inline-flex align-items-center gap-1">
+                                @if (!string.IsNullOrWhiteSpace(p.Season?.IconUrl))
+                                {
+                                    <img src="@p.Season.IconUrl" alt="@p.Season.Code" class="season-icon" onerror="this.style.display='none'" />
+                                }
+                                <span class="cc-badge">@p.Season?.Code</span>
+                            </div>
+                        </td>
                         <td><span class="cc-badge pos-badge-@p.MainPosition?.LineGroup">@p.MainPosition?.Code</span></td>
                         <td class="text-center font-mono fw-bold text-coral">@p.OVR</td>
                         <td class="text-center font-mono">@p.Salary</td>

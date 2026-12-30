@@ -30,7 +30,7 @@ public class SeasonsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Code,Name")] Season season)
+    public async Task<IActionResult> Create([Bind("Code,Name,IconUrl")] Season season)
     {
         season.Code = season.Code.Trim().ToUpperInvariant();
         if (await _context.Seasons.AnyAsync(s => s.Code == season.Code))
@@ -61,7 +61,7 @@ public class SeasonsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Code,Name")] Season season)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Code,Name,IconUrl")] Season season)
     {
         if (id != season.Id) return NotFound();
 
